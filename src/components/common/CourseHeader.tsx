@@ -5,6 +5,7 @@ import type {
 	UserCourseWithDetails,
 } from "@/db/schema";
 import { formatUnits } from "@/lib/course/utils.ts";
+import { getMemoUnitsOverride } from "@/lib/timetable/memo.ts";
 import { useTranslation } from "@/lib/translation/context.tsx";
 
 const CourseHeader = ({
@@ -19,6 +20,7 @@ const CourseHeader = ({
 	showYearTerm?: boolean;
 }) => {
 	const { t, isJa } = useTranslation();
+	const units = getMemoUnitsOverride(course.memo) ?? course.units;
 
 	// 1. カラーバーのロジック
 	const barColor = useMemo(() => {
@@ -51,9 +53,9 @@ const CourseHeader = ({
 						</span>
 					)}
 
-					{course.units > 0 && (
+					{units > 0 && (
 						<span className="badge badge-outline badge-xs text-base-content/50">
-							{formatUnits(course.units)} {t("explore.units")}
+							{formatUnits(units)} {t("explore.units")}
 						</span>
 					)}
 

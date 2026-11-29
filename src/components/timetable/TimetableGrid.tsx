@@ -5,6 +5,7 @@ import {
 	TIMETABLE_CONFIG,
 } from "@/constants/time.ts";
 import type { DisplaySchedule } from "@/db/schema/index.ts";
+import { getMemoRoomOverride } from "@/lib/timetable/memo.ts";
 import { timeToMin } from "@/lib/timetable/utils.ts";
 
 interface TimetableGridProps {
@@ -100,14 +101,7 @@ const TimetableGrid = ({
 						.map((sched, _i) => {
 							const themeColor = sched.colorCustom || "var(--color-primary)";
 
-							// sched.memo内に@から始まる行があればroomとして表示
-							// 1. メモから「＠」行を抽出
-							const getMemoOverride = () => {
-								if (!sched.memo) return null;
-								const match = sched.memo.match(/^[＠@](.*)$/m);
-								return match ? match[1].trim() : null;
-							};
-							const memoOverride = getMemoOverride();
+							const memoOverride = getMemoRoomOverride(sched.memo);
 							// 2. 表示判定ロジック
 							// - メモ上書きがあれば無条件で表示
 							// - メモ上書きがない場合は「カスタム科目」または「ログイン済み」の時だけ本来の room を表示

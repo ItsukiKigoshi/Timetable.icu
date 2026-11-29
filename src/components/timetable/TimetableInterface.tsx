@@ -16,6 +16,7 @@ import type { UserCourseWithDetails } from "@/db/schema";
 import { useToggleCourse } from "@/lib/course/hooks";
 import { formatUnits } from "@/lib/course/utils.ts";
 import { useTimetable } from "@/lib/timetable/hooks.ts";
+import { getMemoUnitsOverride } from "@/lib/timetable/memo.ts";
 import { timeToMin } from "@/lib/timetable/utils.ts";
 import { LanguageProvider } from "@/lib/translation/context.tsx";
 import { DEFAULT_LANG } from "@/lib/translation/ui";
@@ -165,7 +166,10 @@ export default function TimetableInterface({
 	const visibleTotalUnits = useMemo(() => {
 		return displayCourses
 			.filter((c) => c.isVisible)
-			.reduce((sum, c) => sum + (c.units || 0), 0);
+			.reduce(
+				(sum, c) => sum + (getMemoUnitsOverride(c.memo) ?? c.units ?? 0),
+				0,
+			);
 	}, [displayCourses]);
 
 	const currentSelectedCourse = useMemo(() => {

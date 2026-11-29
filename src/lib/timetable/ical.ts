@@ -5,6 +5,9 @@ import {
 	type TermCalendarInfo,
 } from "@/constants/time";
 import type { UserCourseWithDetails } from "@/db/schema";
+import { getMemoRoomOverride } from "@/lib/timetable/memo.ts";
+
+export { getMemoRoomOverride } from "@/lib/timetable/memo.ts";
 
 const DAY_TO_INT: Record<string, number> = {
 	mon: 1,
@@ -58,10 +61,6 @@ const withTime = (base: Date, timeStr: string): Date => {
 
 const formatYMD = (d: Date): string =>
 	`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-// メモ欄に「＠」か「@」で始まる行があれば教室情報として処理
-export const getMemoRoomOverride = (memo?: string | null): string | null =>
-	memo?.match(/^[＠@](.*)$/m)?.[1].trim() || null;
 
 const getFirstDate = (
 	startObj: Date,

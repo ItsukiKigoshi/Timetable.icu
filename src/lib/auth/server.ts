@@ -7,7 +7,7 @@ import * as schema from "@/db/schema";
 import { DEFAULT_LANG } from "../translation/ui";
 import { createTranslationHelper } from "../translation/utils";
 
-export const getAuth = (env: Env, lang: string = DEFAULT_LANG) => {
+export const getAuth = (env: Cloudflare.Env, lang: string = DEFAULT_LANG) => {
 	const { l } = createTranslationHelper(lang);
 
 	return betterAuth({

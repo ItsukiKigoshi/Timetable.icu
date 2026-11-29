@@ -102,7 +102,8 @@ const ja = {
 		"この時間に登録されている予定はありません",
 	"timetable.memo": "メモ",
 	"timetable.memo.content": "課題や試験に関するメモ.",
-	"timetable.memo.location": '"@場所"で教室/場所をカスタマイズ',
+	"timetable.memo.overrides":
+		'"@場所"で教室/場所，"#数字"で単位数をカスタマイズ',
 	"timetable.syllabus": "シラバス",
 	"timetable.edit": "編集",
 	"timetable.units": "単位",
@@ -252,7 +253,8 @@ const en = {
 	"timetable.no_courses.in_the_slot": "No schedule registered for this slot.",
 	"timetable.memo": "Notes",
 	"timetable.memo.content": "Notes on exam, homework, etc.",
-	"timetable.memo.location": 'Write "@Room" to customise location.',
+	"timetable.memo.overrides":
+		'Write "@Room" and "#Units" to customise location or units.',
 	"timetable.syllabus": "Syllabus",
 	"timetable.edit": "Edit",
 	"timetable.units": "Units",

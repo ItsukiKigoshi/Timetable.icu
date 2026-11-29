@@ -96,7 +96,7 @@ export const useToggleCourse = ({
 };
 
 // ゲストデータをサーバーへ移す
-export function useSync(user: User) {
+export function useSync(user?: User | null) {
 	const [syncStatus, setSyncStatus] = useState<
 		"idle" | "syncing" | "done" | "error"
 	>("idle");
