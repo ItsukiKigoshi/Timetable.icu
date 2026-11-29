@@ -46,4 +46,31 @@ test.describe("Explore Interface - Search and Reset Flow", () => {
 		// 再度 busy が解消されていることを確認
 		await expect(resultsGrid).toHaveAttribute("aria-busy", "false");
 	});
+
+	test("shows a clear error for queries longer than 48 UTF-8 bytes", async ({
+		page,
+	}) => {
+		const searchInput = page.getByLabel("Search courses");
+		await searchInput.fill("あ".repeat(17));
+		await expect(searchInput).toHaveAttribute("aria-invalid", "true");
+		await expect(page.getByRole("alert")).toContainText(
+			"検索文字列が長すぎます",
+		);
+		await searchInput.press("Enter");
+
+		await expect(page).not.toHaveURL(/q=/);
+
+		const maxLengthParams = new URLSearchParams({ q: "a".repeat(48) });
+		const maxLengthResponse = await page.request.get(
+			`/api/courses?${maxLengthParams}`,
+		);
+		expect(maxLengthResponse.status()).toBe(200);
+
+		const overLimitParams = new URLSearchParams({ q: "a".repeat(49) });
+		const response = await page.request.get(`/api/courses?${overLimitParams}`);
+		expect(response.status()).toBe(400);
+		await expect(response.json()).resolves.toEqual({
+			error: "query_too_long",
+		});
+	});
 });

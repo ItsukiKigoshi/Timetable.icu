@@ -73,6 +73,7 @@ const ja = {
 	// 探す
 	"explore.title": "コースを探す",
 	"explore.search_placeholder": "タイトル，教員名，コース番号",
+	"explore.search_too_long": "検索文字列が長すぎます.",
 	"explore.category_all": "カテゴリ / メジャー",
 	"explore.category_major": "メジャー",
 	"explore.category_others": "その他",
@@ -223,6 +224,7 @@ const en = {
 	// Explore
 	"explore.title": "Explore Courses",
 	"explore.search_placeholder": "Title, Instructor, Course Number",
+	"explore.search_too_long": "Search query is too long.",
 	"explore.category_all": "Category / Major",
 	"explore.category_major": "Majors",
 	"explore.category_others": "Others",
