@@ -10,7 +10,16 @@ export const GET: APIRoute = async ({ request, locals }) => {
 	const user = locals.user; // ログインユーザーの取得
 	const isAllowed = Boolean(user?.email?.endsWith("@icu.ac.jp"));
 	const db = drizzle(env.timetable_icu, { schema });
-	const { where, page } = getCourseSearchConfig(new URL(request.url), db);
+	const { where, page, queryError } = getCourseSearchConfig(
+		new URL(request.url),
+		db,
+	);
+	if (queryError) {
+		return new Response(JSON.stringify({ error: queryError }), {
+			status: 400,
+			headers: { "Content-Type": "application/json" },
+		});
+	}
 
 	const results = await db.query.courses.findMany({
 		where,
