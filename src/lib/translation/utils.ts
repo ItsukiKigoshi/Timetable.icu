@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, ui } from "./ui.ts";
+import { DEFAULT_LANG, LANGUAGES, ui } from "./ui.ts";
 
 // 内部ヘルパー
 const getCurrentLang = (lang?: string | null): keyof typeof ui => {
@@ -20,15 +20,25 @@ export const getTranslations = (lang: string | undefined) => {
  * 現在の言語に応じたURLパスを生成する関数
  * 例: l('/home') -> 日本語なら '/home', 英語なら '/en/home'
  */
-const getTranslatedPath = (lang: string | undefined) => {
-	const currentLang = getCurrentLang(lang);
-	return (path: string) => {
-		const base = currentLang === DEFAULT_LANG ? "" : `/${currentLang}`;
-		const cleanPath = path.startsWith("/") ? path : `/${path}`;
-		if (cleanPath === "/") return base === "" ? "/" : base;
-		return `${base}${cleanPath}`;
-	};
+export const getLocalizedPath = (path: string, lang: string) => {
+	const cleanPath = path.startsWith("/") ? path : `/${path}`;
+	const currentPrefix = LANGUAGES.find(
+		(language) =>
+			language !== DEFAULT_LANG &&
+			(cleanPath === `/${language}` || cleanPath.startsWith(`/${language}/`)),
+	);
+	const pathWithoutLanguage = currentPrefix
+		? cleanPath.slice(currentPrefix.length + 1) || "/"
+		: cleanPath;
+	const targetLang = getCurrentLang(lang);
+	const base = targetLang === DEFAULT_LANG ? "" : `/${targetLang}`;
+
+	if (pathWithoutLanguage === "/") return base || "/";
+	return `${base}${pathWithoutLanguage}`;
 };
+
+const getTranslatedPath = (lang: string | undefined) => (path: string) =>
+	getLocalizedPath(path, getCurrentLang(lang));
 
 /**
  * Reactコンポーネントでよく使う翻訳関連機能をひとまとめに

@@ -49,7 +49,8 @@ const { t, l, currentLang } = createTranslationHelper(lang);
 		class="flex flex-col items-center lg:gap-16 gap-8 p-6 max-w-5xl mx-auto min-h-screen relative"
 	>
 		<!-- Toggle Language-->
-		<div
+		<nav
+			aria-label={t("lp.language")}
 			class="flex justify-center items-center gap-1 p-1 rounded-xl bg-base-200/30 backdrop-blur-sm border border-base-content/5"
 		>
 			{
@@ -71,7 +72,7 @@ const { t, l, currentLang } = createTranslationHelper(lang);
 					);
 				})
 			}
-		</div>
+		</nav>
 
 		<!--Hero-->
 		<section
@@ -120,107 +121,109 @@ const { t, l, currentLang } = createTranslationHelper(lang);
 		<section
 			class="flex flex-col w-full bg-base-100 border border-base-200 rounded-4xl overflow-hidden shadow-sm"
 		>
-			<div class="p-6 border-b border-base-200 bg-base-200/20">
+			<header class="p-6 border-b border-base-200 bg-base-200/20">
 				<h2 class="flex items-center gap-3 text-2xl font-black text-base-content">
-					<div class="text-primary">
+					<span class="text-primary">
 						<ThumbsUp size="32" />
-					</div>
+					</span>
 					{t("lp.features.label")}
 				</h2>
-			</div>
+			</header>
 
 			<ul
 				class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-base-200 grow"
 			>
 				<li class="p-6 flex gap-5">
-					<div class="text-primary bg-primary/10 p-3 rounded-2xl h-fit">
+					<span class="text-primary bg-primary/10 p-3 rounded-2xl h-fit">
 						<Search size="24" />
-					</div>
-					<div>
+					</span>
+					<article>
 						<h3 class="font-bold text-lg">
 							{t("lp.features.search.title")}
 						</h3>
 						<p class="text-sm text-base-content/70 leading-relaxed">
 							{t("lp.features.search.desc")}
 						</p>
-					</div>
+					</article>
 				</li>
 				<li class="p-6 flex gap-5">
-					<div class="text-primary bg-primary/10 p-3 rounded-2xl h-fit">
+					<span class="text-primary bg-primary/10 p-3 rounded-2xl h-fit">
 						<RefreshCcw size="24" />
-					</div>
-					<div>
+					</span>
+					<article>
 						<h3 class="font-bold text-lg">
 							{t("lp.features.sync.title")}
 						</h3>
 						<p class="text-sm text-base-content/70 leading-relaxed">
 							{t("lp.features.sync.desc")}
 						</p>
-					</div>
+					</article>
 				</li>
 				<li class="p-6 flex gap-5">
-					<div class="text-primary bg-primary/10 p-3 rounded-2xl h-fit">
+					<span class="text-primary bg-primary/10 p-3 rounded-2xl h-fit">
 						<CalendarCheck2 size="24" />
-					</div>
-					<div>
+					</span>
+					<article>
 						<h3 class="font-bold text-lg">
 							{t("lp.features.schedule.title")}
 						</h3>
 						<p class="text-sm text-base-content/70 leading-relaxed">
 							{t("lp.features.schedule.desc")}
 						</p>
-					</div>
+					</article>
 				</li>
 				<li class="p-6 flex gap-5">
-					<div class="text-primary bg-primary/10 p-3 rounded-2xl h-fit">
+					<span class="text-primary bg-primary/10 p-3 rounded-2xl h-fit">
 						<CalendarPlus size="24" />
-					</div>
-					<div>
+					</span>
+					<article>
 						<h3 class="font-bold text-lg">
 							{t("lp.features.custom.title")}
 						</h3>
 						<p class="text-sm text-base-content/70 leading-relaxed">
 							{t("lp.features.custom.desc")}
 						</p>
-					</div>
+					</article>
 				</li>
 			</ul>
 		</section>
 		<section
 			class="bg-base-200/80 rounded-[2.5rem] p-8 md:p-10 w-full shadow-sm border border-base-200 flex flex-col md:flex-row items-center gap-8"
 		>
-			<div class="avatar-group -space-x-10 flex flex-nowrap items-start">
-				<a
-					href="https://cimetier.org/"
-					target="_blank"
-					class="flex flex-col items-center shrink-0"
-				>
-					<img
-						src="/images/ItsukiKigoshi.webp"
-						alt="Itsuki Kigoshi"
-						class="avatar border-none z-30 w-28 h-28 rounded-full mb-0.5"
-					/>
-					<p class="text-[8pt] font-medium link">Itsuki Kigoshi</p>
-				</a>
+			<ul class="avatar-group -space-x-10 flex flex-nowrap items-start">
+				<li>
+					<a
+						href="https://cimetier.org/"
+						target="_blank"
+						class="flex flex-col items-center shrink-0"
+					>
+						<img
+							src="/images/ItsukiKigoshi.webp"
+							alt="Itsuki Kigoshi"
+							class="avatar border-none z-30 w-28 h-28 rounded-full mb-0.5"
+						/>
+						<p class="text-[8pt] font-medium link">Itsuki Kigoshi</p>
+					</a>
+				</li>
 
-				<div class="flex flex-col items-center shrink-0">
+				<li class="flex flex-col items-center shrink-0">
 					<img
 						src="/images/EnaMiura.webp"
 						alt="Ena Miura"
 						class="avatar border-none z-20 w-28 h-28 rounded-full mb-0.5"
 					/>
 					<p class="text-[8pt] font-medium">Ena Miura</p>
-				</div>
+				</li>
 
-				<div class="flex flex-col items-center shrink-0">
+				<li class="flex flex-col items-center shrink-0">
 					<img
 						src="/images/pklion.webp"
 						alt="pklion"
 						class="avatar border-none z-10 w-28 h-28 rounded-full mb-0.5"
 					/>
 					<p class="text-[8pt] font-medium">pklion</p>
-				</div>
-			</div>
+				</li>
+			</ul>
 
 			<address class="text-center md:text-left flex-1 not-italic">
 				<h4
@@ -254,7 +257,7 @@ const { t, l, currentLang } = createTranslationHelper(lang);
 </Layout>
 
 <script>
-	import { DEFAULT_LANG } from "@/lib/translation/ui";
+	import { getLocalizedPath } from "@/lib/translation/utils.ts";
 
 	// SSGのため，middlewareに頼らずURLを更新する必要がある
 	document.querySelectorAll("[data-lang-switch]").forEach((btn) => {
@@ -265,12 +268,10 @@ const { t, l, currentLang } = createTranslationHelper(lang);
 			// 1. Cookieを更新
 			document.cookie = `lang=${targetLang}; path=/; max-age=${60 * 60 * 24 * 365}`;
 
-			// 2. 新しい言語のルートパスを決定
-			// デフォルト言語なら "/"、それ以外なら "/en" など
-			const newPath = targetLang === DEFAULT_LANG ? "/" : `/${targetLang}`;
-
-			// 3. 遷移
-			window.location.href = newPath;
+			window.location.href = getLocalizedPath(
+				window.location.pathname,
+				targetLang,
+			);
 		});
 	});
 </script>

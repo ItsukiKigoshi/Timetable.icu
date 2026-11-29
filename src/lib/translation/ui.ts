@@ -1,5 +1,6 @@
 const ja = {
 	"meta.close": "閉じる",
+	"lp.language": "言語を選択",
 
 	"site.title": "ICUのじかんわり",
 	"site.tagline": "ICU生の時間割・履修計画アプリの決定版",
@@ -147,6 +148,7 @@ const ja = {
 
 const en = {
 	"meta.close": "Close",
+	"lp.language": "Choose language",
 
 	"site.title": "Timetable.icu",
 	"site.tagline": "The Ultimate Academic Planning Tool for ICU",

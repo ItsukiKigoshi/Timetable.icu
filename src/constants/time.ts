@@ -10,7 +10,7 @@ export const SELECTABLE_DAYS = [
 	"Sat",
 ] as const;
 
-export const DEFAULT_YEAR = 2026; // new Date().getFullYear() didnt work on Workers
+export const DEFAULT_YEAR = SELECTABLE_YEARS[0]; // new Date().getFullYear() didnt work on Workers
 export const DEFAULT_TERM = SELECTABLE_TERMS["2"];
 
 export const PERIODS = [

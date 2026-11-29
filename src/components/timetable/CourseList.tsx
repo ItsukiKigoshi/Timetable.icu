@@ -78,7 +78,7 @@ const CourseList = ({
 
 			{items.map((course) => {
 				return (
-					<div
+					<article
 						key={course.id}
 						className={`group p-3 bg-base-200 rounded-xl flex justify-between items-center border border-base-300 ${!course.isVisible ? "opacity-60" : ""}`}
 					>
@@ -121,14 +121,14 @@ const CourseList = ({
 								)}
 							</button>
 						</nav>
-					</div>
+					</article>
 				);
 			})}
 
 			{items.length === 0 && (
-				<div className="text-center py-10 opacity-50 text-sm">
+				<p className="text-center py-10 opacity-50 text-sm">
 					{t("timetable.no_courses")}
-				</div>
+				</p>
 			)}
 		</div>
 	);

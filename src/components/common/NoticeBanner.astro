@@ -96,7 +96,7 @@ const hasContent = activeIncidents.length > 0 || !!latestUpdate;
 						</header>
 
 						{/* 下段: 期間表示 */}
-						<div class="text-[10pt] opacity-70 shrink-0 self-end flex items-center gap-1.5 font-mono">
+						<p class="text-[10pt] opacity-70 shrink-0 self-end flex items-center gap-1.5 font-mono">
 							<span class="text-[9pt] font-sans opacity-75">
 								{t("notice.incident.period")}:
 							</span>
@@ -104,7 +104,7 @@ const hasContent = activeIncidents.length > 0 || !!latestUpdate;
 								{formatDate(item.startedAt)}
 								{item.endedAt ? ` - ${formatDate(item.endedAt)}` : "-"}
 							</time>
-						</div>
+						</p>
 					</article>
 				);
 			})}

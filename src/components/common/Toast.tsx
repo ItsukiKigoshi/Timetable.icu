@@ -36,7 +36,7 @@ export default function Toast({ user, lang }: { user?: User; lang: string }) {
 	if (!show) return null;
 
 	return (
-		<div className="toast toast-top toast-center z-100">
+		<aside className="toast toast-top toast-center z-100" aria-live="polite">
 			{/* ドメインエラー */}
 			{status === "domain_error" && (
 				<div className="alert alert-error shadow-lg">
@@ -68,6 +68,6 @@ export default function Toast({ user, lang }: { user?: User; lang: string }) {
 					<span>{t("toast.sync.fail")}</span>
 				</div>
 			)}
-		</div>
+		</aside>
 	);
 }

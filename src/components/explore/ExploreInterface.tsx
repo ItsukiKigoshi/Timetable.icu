@@ -399,7 +399,7 @@ export default function ExploreInterface({
 						const loading = isSubmitting === course.id || !isInitialized;
 
 						return (
-							<section
+							<article
 								key={course.id}
 								className="card bg-base-200 shadow-sm border border-base-200 hover:shadow-md transition-shadow"
 							>
@@ -450,7 +450,7 @@ export default function ExploreInterface({
 										</button>
 									</nav>
 								</div>
-							</section>
+							</article>
 						);
 					})}
 				</div>

@@ -38,7 +38,7 @@ export default function Modal({
 		>
 			{/* モーダル本体 */}
 			<div className="modal-box p-0 flex flex-col max-h-[90vh] sm:max-h-[85vh] relative overflow-hidden">
-				<div className="p-2 w-full flex flex-col justify-center items-center bg-base-100 shrink-0">
+				<header className="p-2 w-full flex flex-col justify-center items-center bg-base-100 shrink-0">
 					{/* タイトル */}
 					{title && (
 						<h3 className="font-bold text-lg truncate w-full text-center px-4">
@@ -51,7 +51,7 @@ export default function Modal({
 							{subtitle}
 						</p>
 					)}
-				</div>
+				</header>
 
 				{/*コンテンツ*/}
 				<div className="px-4 py-2 overflow-y-auto flex-1 custom-scrollbar">
@@ -59,11 +59,11 @@ export default function Modal({
 				</div>
 
 				{/* 閉じるボタン */}
-				<div className="p-4">
+				<footer className="p-4">
 					<button className="btn btn-block" type="button" onClick={onClose}>
 						{t("meta.close")}
 					</button>
-				</div>
+				</footer>
 			</div>
 
 			<form method="dialog" className="modal-backdrop">

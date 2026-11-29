@@ -5,6 +5,7 @@ import LoginButton from "@/components/common/LoginButton.tsx";
 import { SELECTABLE_TERMS, SELECTABLE_YEARS } from "@/constants/time.ts";
 import { DEFAULT_LANG, LANGUAGES } from "@/lib/translation/ui.ts";
 import { createTranslationHelper } from "@/lib/translation/utils.ts";
+import { getSupportFormUrl } from "@/constants/config.ts";
 
 const lang = Astro.locals.lang || DEFAULT_LANG;
 const { t, l } = createTranslationHelper(lang);
@@ -13,20 +14,18 @@ const { user, selectedYear, selectedTerm } = Astro.locals;
 const isLoggedIn = !!user;
 
 const currentUrl = Astro.url.href;
-const baseUrl =
-	"https://docs.google.com/forms/d/e/1FAIpQLSe_76F-MOJhkuG0346otCkCn3KlSqTTHXulhTNGNozNRXUqdg/viewform";
-const formUrl = `${baseUrl}?usp=pp_url&entry.1846364970=${encodeURIComponent(currentUrl)}`;
+const formUrl = getSupportFormUrl(currentUrl);
 ---
 
 <header
 	class="navbar min-h-0 h-12 lg:h-16 sticky top-0 z-50 bg-base-100 shadow-sm"
 >
-	<div class="navbar-start">
+	<nav class="navbar-start">
 		<a class="btn btn-ghost text-xl flex gap-2 px-2" href={l("/")}>
 			<Logo width={24} height={24} />
 			<h1 class="hidden sm:inline">{t("site.title")}</h1>
 		</a>
-	</div>
+	</nav>
 	<div class="navbar-center flex gap-2">
 		<label class="flex gap-1 items-center">
 			<select
@@ -85,7 +84,7 @@ const formUrl = `${baseUrl}?usp=pp_url&entry.1846364970=${encodeURIComponent(cur
 						<LoginButton client:load isLoggedIn={isLoggedIn} lang={lang} />
 					</li>
 					<li class="w-full -my-2">
-						<div class="divider opacity-20 w-full my-0"></div>
+						<hr class="divider opacity-20 w-full my-0" />
 					</li>
 					<li class="w-full">
 						<nav class="w-full join border border-base-300">
@@ -117,6 +116,8 @@ const formUrl = `${baseUrl}?usp=pp_url&entry.1846364970=${encodeURIComponent(cur
 </header>
 
 <script>
+	import { getLocalizedPath } from "@/lib/translation/utils.ts";
+
 	/**
 	 * Cookieをセットするヘルパー
 	 */
@@ -167,8 +168,6 @@ const formUrl = `${baseUrl}?usp=pp_url&entry.1846364970=${encodeURIComponent(cur
 		.getElementById("term-select")
 		?.addEventListener("change", handleYearTermChange);
 
-	import { DEFAULT_LANG, LANGUAGES } from "@/lib/translation/ui.ts";
-
 	// --- 言語切り替えロジック ---
 	document.querySelectorAll("[data-lang-switch]").forEach((btn) => {
 		btn.addEventListener("click", (e) => {
@@ -180,25 +179,7 @@ const formUrl = `${baseUrl}?usp=pp_url&entry.1846364970=${encodeURIComponent(cur
 
 			// 2. 現在のURLパスから言語プレフィックスを変更して遷移
 			const url = new URL(window.location.href);
-			let pathname = url.pathname;
-
-			// 既存の言語プレフィックス（/en など）を取得
-			const currentLangInUrl = LANGUAGES.find(
-				(l) => l !== DEFAULT_LANG && pathname.startsWith(`/${l}`),
-			);
-
-			// 既存の言語プレフィックスを除去
-			if (currentLangInUrl) {
-				pathname =
-					pathname.replace(new RegExp(`^\\/${currentLangInUrl}`), "") || "/";
-			}
-
-			// 新しい言語のパスを組み立て
-			if (targetLang !== DEFAULT_LANG) {
-				pathname = `/${targetLang}${pathname === "/" ? "" : pathname}`;
-			}
-
-			url.pathname = pathname;
+			url.pathname = getLocalizedPath(url.pathname, targetLang);
 			window.location.assign(url.toString());
 		});
 	});
