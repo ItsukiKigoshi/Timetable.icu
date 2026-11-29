@@ -8,6 +8,7 @@ import {
 	type SELECTABLE_TERMS,
 } from "@/constants/time";
 import * as schema from "@/db/schema";
+import { isCourseSearchQueryTooLong } from "@/lib/course/search";
 
 export function getCourseSearchConfig(
 	url: URL,
@@ -23,6 +24,7 @@ export function getCourseSearchConfig(
 	const units = url.searchParams.get("units");
 
 	const conditions = [];
+	const queryError = isCourseSearchQueryTooLong(q) ? "query_too_long" : null;
 
 	// 基本条件（インデックス: courses_search_optimal_idx）
 	if (year) conditions.push(eq(schema.courses.year, parseInt(year, 10)));
@@ -35,7 +37,7 @@ export function getCourseSearchConfig(
 	conditions.push(eq(schema.courses.status, "active"));
 
 	// テキスト検索
-	if (q) {
+	if (q && !queryError) {
 		const searchVal = `%${q}%`;
 		conditions.push(
 			or(
@@ -120,6 +122,7 @@ export function getCourseSearchConfig(
 	return {
 		where: and(...conditions),
 		page,
+		queryError,
 		filters: {
 			year,
 			term,

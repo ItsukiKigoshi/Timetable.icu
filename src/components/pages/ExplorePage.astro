@@ -24,18 +24,20 @@ if (!url.searchParams.has("year"))
 	url.searchParams.set("year", selectedYear.toString());
 if (!url.searchParams.has("term")) url.searchParams.set("term", selectedTerm);
 
-const { where, page, filters } = getCourseSearchConfig(url, db);
+const { where, page, filters, queryError } = getCourseSearchConfig(url, db);
 
 // Fetch categories, courses, and courseLastUpdatedAt concurrently
 const [allCategories, rawResults, lastUpdateSetting] = await Promise.all([
 	db.select().from(schema.categories).all(),
-	db.query.courses.findMany({
-		where,
-		with: { schedules: true },
-		orderBy: (courses, { asc }) => [asc(courses.courseCode)],
-		limit: limitPerPage + 1,
-		offset: (page - 1) * limitPerPage,
-	}),
+	queryError
+		? Promise.resolve([])
+		: db.query.courses.findMany({
+				where,
+				with: { schedules: true },
+				orderBy: (courses, { asc }) => [asc(courses.courseCode)],
+				limit: limitPerPage + 1,
+				offset: (page - 1) * limitPerPage,
+			}),
 	db
 		.select()
 		.from(schema.metaSettings)

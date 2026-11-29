@@ -21,6 +21,7 @@ import type {
 	UserCourseWithDetails,
 } from "@/db/schema";
 import { useToggleCourse } from "@/lib/course/hooks";
+import { isCourseSearchQueryTooLong } from "@/lib/course/search";
 import { getSyllabusUrl } from "@/lib/course/utils.ts";
 import { LanguageProvider } from "@/lib/translation/context.tsx";
 import { DEFAULT_LANG } from "@/lib/translation/ui.ts";
@@ -73,7 +74,9 @@ export default function ExploreInterface({
 		useState<OfficialCourseWithDetails[]>(initialResults);
 	const [hasNextPage, setHasNextPage] = useState(initialHasNext);
 	const [filters, setFilters] = useState<SearchFilters>(initialFilters);
+	const [searchQuery, setSearchQuery] = useState(initialFilters.q || "");
 	const [isFetching, setIsFetching] = useState(false);
+	const [hasSearchApiError, setHasSearchApiError] = useState(false);
 	const [isSlotModalOpen, setSlotModalOpen] = useState<boolean>(false);
 	const [isInitialized, setIsInitialized] = useState(false);
 	const [registeredIdList, setRegisteredIdList] =
@@ -130,6 +133,14 @@ export default function ExploreInterface({
 				}
 			});
 			const res = await fetch(`/api/courses?${params.toString()}`);
+			if (!res.ok) {
+				const error = (await res.json()) as { error?: string };
+				if (error.error === "query_too_long") {
+					setHasSearchApiError(true);
+					return;
+				}
+				throw new Error(`Failed to fetch courses: ${res.status}`);
+			}
 			const data = (await res.json()) as SearchResponse;
 			const typedResults = data.results.map((course) => ({
 				...course,
@@ -167,6 +178,16 @@ export default function ExploreInterface({
 		setFilters(nextFilters);
 		fetchData(nextFilters);
 	};
+
+	const submitSearch = (query: string) => {
+		if (isCourseSearchQueryTooLong(query)) {
+			return;
+		}
+		setHasSearchApiError(false);
+		update({ q: query });
+	};
+	const showSearchError =
+		isCourseSearchQueryTooLong(searchQuery) || hasSearchApiError;
 
 	const Pagination = () => {
 		const goToNext = useCallback(() => {
@@ -238,6 +259,8 @@ export default function ExploreInterface({
 	};
 
 	const clearFilters = () => {
+		setSearchQuery("");
+		setHasSearchApiError(false);
 		update({
 			day: null,
 			period: null,
@@ -249,10 +272,6 @@ export default function ExploreInterface({
 			language: null,
 			page: 1,
 		});
-		const searchInput = document.querySelector(
-			'input[type="text"]',
-		) as HTMLInputElement;
-		if (searchInput) searchInput.value = "";
 	};
 
 	// D1 から受け取った ISO 文字列をもとにフォーマット
@@ -278,21 +297,41 @@ export default function ExploreInterface({
 		<LanguageProvider lang={lang}>
 			<div className="space-y-6">
 				{/* フィルターセクション */}
-				<div className="flex flex-wrap gap-3 items-center">
-					<label className="input input-bordered flex items-center gap-2 w-full max-w-xs shadow-sm bg-base-100/50 backdrop-blur-md">
-						<Search />
-						<input
-							type="text"
-							aria-label="Search courses"
-							className="grow"
-							maxLength={48}
-							placeholder={t("explore.search_placeholder")}
-							defaultValue={filters.q || ""}
-							onKeyDown={(e) =>
-								e.key === "Enter" && update({ q: e.currentTarget.value })
-							}
-						/>
-					</label>
+				<div className="flex flex-wrap gap-3 items-start">
+					<div className="w-full max-w-xs">
+						<label
+							className={`input input-bordered flex items-center gap-2 w-full shadow-sm bg-base-100/50 backdrop-blur-md ${showSearchError && "border-error focus-within:border-error"}`}
+						>
+							<Search />
+							<input
+								type="text"
+								aria-label="Search courses"
+								aria-invalid={showSearchError}
+								aria-describedby={
+									showSearchError ? "course-search-error" : undefined
+								}
+								className="grow"
+								placeholder={t("explore.search_placeholder")}
+								value={searchQuery}
+								onChange={(e) => {
+									setSearchQuery(e.currentTarget.value);
+									setHasSearchApiError(false);
+								}}
+								onKeyDown={(e) =>
+									e.key === "Enter" && submitSearch(e.currentTarget.value)
+								}
+							/>
+						</label>
+						{showSearchError && (
+							<p
+								id="course-search-error"
+								className="mt-1 text-sm text-error"
+								role="alert"
+							>
+								{t("explore.search_too_long")}
+							</p>
+						)}
+					</div>
 
 					<label
 						className={`input input-bordered flex items-center gap-2 w-full max-w-xs bg-base-100/50 backdrop-blur-md shadow-sm group ${filters.categoryId ? "border-primary border-2" : ""}`}
