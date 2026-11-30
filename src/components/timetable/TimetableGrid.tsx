@@ -1,4 +1,5 @@
 import type { User } from "better-auth";
+import { Hash, MapPin } from "lucide-react";
 import {
 	PERIODS,
 	SELECTABLE_DAYS,
@@ -139,17 +140,30 @@ const TimetableGrid = ({
 													: sched.titleEn || sched.title}
 											</h1>
 											{(displayRoom || unitsOverride !== null) && (
-												<p className="flex flex-col items-start whitespace-normal text-[8px] font-medium opacity-80 md:flex-row md:flex-wrap md:items-baseline lg:text-[12px]">
+												<p className="flex flex-col items-start whitespace-normal text-[8px] opacity-80 lg:text-[12px]">
 													{displayRoom && (
-														<span className="min-w-0 break-all md:wrap-break-word">
+														<span className="flex items-center">
+															<MapPin
+																size="1em"
+																strokeWidth={1.5}
+																style={{
+																	flexShrink: 0,
+																	marginInlineEnd: "2px",
+																}}
+															/>
 															{displayRoom}
 														</span>
 													)}
 													{unitsOverride !== null && (
-														<span className="shrink-0 gap-x-1 whitespace-nowrap">
-															<span className="hidden md:inline">
-																{displayRoom ? "/" : ""}
-															</span>
+														<span className="flex items-center">
+															<Hash
+																size="1em"
+																strokeWidth={1.5}
+																style={{
+																	flexShrink: 0,
+																	marginInlineEnd: "2px",
+																}}
+															/>
 															{formatUnits(unitsOverride)}
 															{isJa ? "単位" : "units"}
 														</span>
