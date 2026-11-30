@@ -6,6 +6,7 @@ import {
 	StickyNote,
 	Trash2,
 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { SWATCHES } from "@/constants/config.ts";
 import type { UserCourseWithDetails } from "@/db/schema";
 import { getSyllabusUrl } from "@/lib/course/utils.ts";
@@ -30,6 +31,36 @@ const CourseDetailContent = ({
 	const { t, l } = useTranslation();
 	const cId = course.id;
 	const isCustom = typeof course.id === "string";
+	const lastSavedMemo = useRef(course.memo || "");
+	const memoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	const saveMemo = (memo: string) => {
+		if (memo === lastSavedMemo.current) return;
+		lastSavedMemo.current = memo;
+		updateMemo(course, memo);
+	};
+
+	const handleMemoChange = (memo: string) => {
+		if (memoSaveTimer.current) clearTimeout(memoSaveTimer.current);
+		memoSaveTimer.current = setTimeout(() => {
+			memoSaveTimer.current = null;
+			saveMemo(memo);
+		}, 500);
+	};
+
+	const handleMemoBlur = (memo: string) => {
+		if (memoSaveTimer.current) {
+			clearTimeout(memoSaveTimer.current);
+			memoSaveTimer.current = null;
+		}
+		saveMemo(memo);
+	};
+
+	useEffect(() => {
+		return () => {
+			if (memoSaveTimer.current) clearTimeout(memoSaveTimer.current);
+		};
+	}, []);
 
 	return (
 		<div className="flex flex-col gap-4 py-2">
@@ -68,7 +99,8 @@ const CourseDetailContent = ({
 					className="textarea textarea-bordered w-full h-24 text-base focus:textarea-primary"
 					placeholder={`${t("timetable.memo.content")}\n${t("timetable.memo.overrides")}`}
 					defaultValue={course.memo || ""}
-					onBlur={(e) => updateMemo(course, e.target.value)} // フォーカスが外れた時に保存
+					onChange={(e) => handleMemoChange(e.target.value)}
+					onBlur={(e) => handleMemoBlur(e.target.value)}
 				></textarea>
 			</div>
 
