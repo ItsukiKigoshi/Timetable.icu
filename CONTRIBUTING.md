@@ -87,6 +87,7 @@ bun run dev
 | `bun preview` | ビルド結果のローカルプレビュー |
 | `bun exec playwright test` | Playwright によるE2E/コンポーネントテスト実行 |
 | `bun run format` | コードフォーマット |
+| `bun run lint` | BiomeとPrettierでコードを検査 |
 | `bun wrangler types` | `wrangler.jsonc` から型定義を生成 |
 | `bun run build && bun x wrangler dev` | Cloudflare Workers 環境でのローカルデバッグ |
 | `bun wrangler tail` | 本番（リモート）環境のリアルタイムログ出力 |
