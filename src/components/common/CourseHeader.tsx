@@ -20,7 +20,9 @@ const CourseHeader = ({
 	showYearTerm?: boolean;
 }) => {
 	const { t, isJa } = useTranslation();
-	const units = getMemoUnitsOverride(course.memo) ?? course.units;
+	const unitsOverride = getMemoUnitsOverride(course.memo);
+	const units = unitsOverride ?? course.units;
+	const shouldShowUnits = units >= 0 && (units > 0 || unitsOverride !== null);
 
 	// 1. カラーバーのロジック
 	const barColor = useMemo(() => {
@@ -53,7 +55,7 @@ const CourseHeader = ({
 						</span>
 					)}
 
-					{units > 0 && (
+					{shouldShowUnits && (
 						<span className="badge badge-outline badge-xs text-base-content/50">
 							{formatUnits(units)} {t("explore.units")}
 						</span>

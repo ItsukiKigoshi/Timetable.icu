@@ -5,7 +5,11 @@ import {
 	TIMETABLE_CONFIG,
 } from "@/constants/time.ts";
 import type { DisplaySchedule } from "@/db/schema/index.ts";
-import { getMemoRoomOverride } from "@/lib/timetable/memo.ts";
+import { formatUnits } from "@/lib/course/utils.ts";
+import {
+	getMemoRoomOverride,
+	getMemoUnitsOverride,
+} from "@/lib/timetable/memo.ts";
 import { timeToMin } from "@/lib/timetable/utils.ts";
 
 interface TimetableGridProps {
@@ -102,6 +106,7 @@ const TimetableGrid = ({
 							const themeColor = sched.colorCustom || "var(--color-primary)";
 
 							const memoOverride = getMemoRoomOverride(sched.memo);
+							const unitsOverride = getMemoUnitsOverride(sched.memo);
 							// 2. 表示判定ロジック
 							// - メモ上書きがあれば無条件で表示
 							// - メモ上書きがない場合は「カスタム科目」または「ログイン済み」の時だけ本来の room を表示
@@ -133,9 +138,22 @@ const TimetableGrid = ({
 													? sched.titleJa || sched.title
 													: sched.titleEn || sched.title}
 											</h1>
-											{displayRoom && (
-												<p className="lg:text-[12px] text-[8px] font-medium opacity-80 truncate">
-													{displayRoom}
+											{(displayRoom || unitsOverride !== null) && (
+												<p className="flex flex-col items-start whitespace-normal text-[8px] font-medium opacity-80 md:flex-row md:flex-wrap md:items-baseline lg:text-[12px]">
+													{displayRoom && (
+														<span className="min-w-0 break-all md:wrap-break-word">
+															{displayRoom}
+														</span>
+													)}
+													{unitsOverride !== null && (
+														<span className="shrink-0 gap-x-1 whitespace-nowrap">
+															<span className="hidden md:inline">
+																{displayRoom ? "/" : ""}
+															</span>
+															{formatUnits(unitsOverride)}
+															{isJa ? "単位" : "units"}
+														</span>
+													)}
 												</p>
 											)}
 										</div>
