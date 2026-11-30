@@ -11,7 +11,7 @@ import {
 	Trash2,
 	X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import CourseHeader from "@/components/common/CourseHeader.tsx";
 import Modal from "@/components/common/Modal";
 import { SELECTABLE_DAYS } from "@/constants/time.ts";
@@ -57,6 +57,64 @@ interface Props {
 	lang?: string;
 	lastUpdatedAt?: string | null;
 }
+
+const Pagination = ({
+	page,
+	hasNextPage,
+	onPageChange,
+}: {
+	page: number;
+	hasNextPage: boolean;
+	onPageChange: (page: number) => void;
+}) => {
+	useEffect(() => {
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (
+				event.target instanceof HTMLElement &&
+				["INPUT", "TEXTAREA"].includes(event.target.tagName)
+			) {
+				return;
+			}
+			if (event.key === "ArrowLeft" && page > 1) {
+				onPageChange(page - 1);
+			} else if (event.key === "ArrowRight" && hasNextPage) {
+				onPageChange(page + 1);
+			}
+		};
+
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [hasNextPage, onPageChange, page]);
+
+	return (
+		<nav className="flex justify-center py-6">
+			<div className="join shadow-sm">
+				<button
+					type="button"
+					className="join-item btn btn-sm sm:btn-md"
+					disabled={page <= 1}
+					onClick={() => onPageChange(page - 1)}
+				>
+					«
+				</button>
+				<button
+					type="button"
+					className="join-item btn btn-sm sm:btn-md no-animation cursor-default pointer-events-none font-mono"
+				>
+					Page {page}
+				</button>
+				<button
+					type="button"
+					className="join-item btn btn-sm sm:btn-md"
+					disabled={!hasNextPage}
+					onClick={() => onPageChange(page + 1)}
+				>
+					»
+				</button>
+			</div>
+		</nav>
+	);
+};
 
 export default function ExploreInterface({
 	initialResults,
@@ -188,65 +246,6 @@ export default function ExploreInterface({
 	};
 	const showSearchError =
 		isCourseSearchQueryTooLong(searchQuery) || hasSearchApiError;
-
-	const Pagination = () => {
-		const goToNext = useCallback(() => {
-			if (hasNextPage) update({ page: filters.page + 1 });
-		}, []);
-		const goToPrev = useCallback(() => {
-			if (filters.page > 1) update({ page: filters.page - 1 });
-		}, []);
-
-		useEffect(() => {
-			const handleKeyDown = (event: KeyboardEvent) => {
-				if (event.target instanceof HTMLElement) {
-					if (
-						event.target.tagName === "INPUT" ||
-						event.target.tagName === "TEXTAREA"
-					)
-						return;
-				}
-				if (event.key === "ArrowLeft") {
-					goToPrev();
-				} else if (event.key === "ArrowRight") {
-					goToNext();
-				}
-			};
-			window.addEventListener("keydown", handleKeyDown);
-			return () => {
-				window.removeEventListener("keydown", handleKeyDown);
-			};
-		}, [goToPrev, goToNext]);
-
-		return (
-			<nav className="flex justify-center py-6">
-				<div className="join shadow-sm">
-					<button
-						type="button"
-						className="join-item btn btn-sm sm:btn-md"
-						disabled={filters.page <= 1}
-						onClick={goToPrev}
-					>
-						«
-					</button>
-					<button
-						type="button"
-						className="join-item btn btn-sm sm:btn-md no-animation cursor-default pointer-events-none font-mono"
-					>
-						Page {filters.page}
-					</button>
-					<button
-						type="button"
-						className="join-item btn btn-sm sm:btn-md"
-						disabled={!hasNextPage}
-						onClick={goToNext}
-					>
-						»
-					</button>
-				</div>
-			</nav>
-		);
-	};
 
 	const toggleSlot = (day: string, period: number) => {
 		const slotStr = `${day}-${period}`;
@@ -426,7 +425,11 @@ export default function ExploreInterface({
 					</button>
 				</div>
 
-				<Pagination />
+				<Pagination
+					page={filters.page}
+					hasNextPage={hasNextPage}
+					onPageChange={(page) => update({ page })}
+				/>
 
 				{/* 結果表示 */}
 				<div
@@ -576,7 +579,11 @@ export default function ExploreInterface({
 					</div>
 				</div>
 
-				<Pagination />
+				<Pagination
+					page={filters.page}
+					hasNextPage={hasNextPage}
+					onPageChange={(page) => update({ page })}
+				/>
 
 				{/* 時限モーダル */}
 				<Modal

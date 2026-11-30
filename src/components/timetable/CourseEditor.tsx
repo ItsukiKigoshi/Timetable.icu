@@ -79,24 +79,29 @@ const CourseEditor = ({
 	// マウント時とデータ取得時の同期
 	useEffect(() => {
 		setIsMounted(true);
+	}, []);
 
+	useEffect(() => {
 		if (isInitialized) return;
 
-		let foundData = null;
 		if (initialData) {
-			foundData = initialData;
-		} else if (mode === "edit" && targetId && courses.length > 0) {
-			const found = courses.find(
-				(c) => String(c.id) === String(targetId) && c.type === "custom",
-			);
-			if (found) {
-				foundData = found as CourseFormInput;
-			}
-		}
-		if (foundData) {
-			setFormData(normalizeInitialData(foundData));
+			setFormData(normalizeInitialData(initialData));
 			setIsInitialized(true);
-		} else if (mode === "create") {
+			return;
+		}
+
+		if (mode === "create" || isLoading) return;
+
+		if (mode === "edit" && targetId) {
+			const course = courses.find(
+				(course) =>
+					String(course.id) === String(targetId) && course.type === "custom",
+			);
+			if (course) {
+				setFormData(normalizeInitialData(course as CourseFormInput));
+			} else {
+				setNotFound(true);
+			}
 			setIsInitialized(true);
 		}
 	}, [
@@ -105,6 +110,7 @@ const CourseEditor = ({
 		targetId,
 		mode,
 		isInitialized,
+		isLoading,
 		normalizeInitialData,
 	]);
 
@@ -183,31 +189,6 @@ const CourseEditor = ({
 			setIsSubmitting(false);
 		}
 	};
-
-	useEffect(() => {
-		setIsMounted(true);
-
-		// すでに初期化が完了しているまたはロード中なら何もしない
-		if (isInitialized || isLoading) return;
-
-		// 編集モードでtargetId がありcourses のロードが完了した時の処理
-		if (mode === "edit" && targetId) {
-			const found = courses.find(
-				(c) => String(c.id) === String(targetId) && c.type === "custom",
-			);
-
-			if (found) {
-				setFormData(normalizeInitialData(found as CourseFormInput));
-				setIsInitialized(true);
-			} else {
-				// ロード完了後も見つからない場合
-				setNotFound(true);
-				setIsInitialized(true);
-			}
-		} else if (mode === "create") {
-			setIsInitialized(true);
-		}
-	}, [isLoading, isInitialized, courses, targetId, mode, normalizeInitialData]);
 
 	if (!isMounted) return null;
 

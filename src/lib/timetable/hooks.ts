@@ -153,35 +153,15 @@ export function useTimetable({
 		}
 	};
 
-	const toggleVisibility = async (course: UserCourseWithDetails) => {
-		const { id, type, isVisible } = course;
-		const nextVisible = !isVisible;
-
-		const nextCourses = courses.map((c) =>
-			c.id === id && c.type === type ? { ...c, isVisible: nextVisible } : c,
-		);
-
-		setCourses(nextCourses);
-		syncLocalStorage(nextCourses);
-
-		if (user) {
-			const endpoint =
-				type === "custom" ? "/api/custom-courses" : "/api/user-courses";
-			await fetch(endpoint, {
-				method: "PATCH",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ id, courseId: id, isVisible: nextVisible }),
-			});
-		}
-	};
-
-	const updateColor = async (
+	const updateCourse = async (
 		course: UserCourseWithDetails,
-		nextColor: string | null,
+		changes: Partial<
+			Pick<UserCourseWithDetails, "isVisible" | "colorCustom" | "memo">
+		>,
 	) => {
 		const { id, type } = course;
 		const nextCourses = courses.map((c) =>
-			c.id === id && c.type === type ? { ...c, colorCustom: nextColor } : c,
+			c.id === id && c.type === type ? { ...c, ...changes } : c,
 		);
 
 		setCourses(nextCourses);
@@ -193,33 +173,21 @@ export function useTimetable({
 			await fetch(endpoint, {
 				method: "PATCH",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ id, courseId: id, colorCustom: nextColor }),
+				body: JSON.stringify({ id, courseId: id, ...changes }),
 			});
 		}
 	};
 
-	const updateMemo = async (
+	const toggleVisibility = (course: UserCourseWithDetails) =>
+		updateCourse(course, { isVisible: !course.isVisible });
+
+	const updateColor = (
 		course: UserCourseWithDetails,
-		nextMemo: string,
-	) => {
-		const { id, type } = course;
-		const nextCourses = courses.map((c) =>
-			c.id === id && c.type === type ? { ...c, memo: nextMemo } : c,
-		);
+		colorCustom: string | null,
+	) => updateCourse(course, { colorCustom });
 
-		setCourses(nextCourses);
-		syncLocalStorage(nextCourses);
-
-		if (user) {
-			const endpoint =
-				type === "custom" ? "/api/custom-courses" : "/api/user-courses";
-			await fetch(endpoint, {
-				method: "PATCH",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ id, courseId: id, memo: nextMemo }),
-			});
-		}
-	};
+	const updateMemo = (course: UserCourseWithDetails, memo: string) =>
+		updateCourse(course, { memo });
 
 	return {
 		courses,

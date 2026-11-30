@@ -149,18 +149,6 @@ export default function TimetableInterface({
 		return () => window.removeEventListener("popstate", handlePopState);
 	}, []);
 
-	// モバイルで表示中のモードをSearch Parameterで管理
-	useEffect(() => {
-		const handlePopState = () => {
-			const params = new URLSearchParams(window.location.search);
-			const mode = (params.get("view") as "grid" | "list") || "grid";
-			setViewMode(mode);
-		};
-
-		window.addEventListener("popstate", handlePopState);
-		return () => window.removeEventListener("popstate", handlePopState);
-	}, []);
-
 	// Memo
 	// isVisible が true かつ選択中の年・学期の授業のみの単位合計を計算
 	const visibleTotalUnits = useMemo(() => {
