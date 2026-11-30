@@ -165,7 +165,7 @@ const TimetableGrid = ({
 																}}
 															/>
 															{formatUnits(unitsOverride)}
-															{isJa ? "単位" : "units"}
+															{isJa ? "単位" : " units"}
 														</span>
 													)}
 												</p>
