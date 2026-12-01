@@ -97,7 +97,11 @@ const CourseDetailContent = ({
 				<textarea
 					id="memo-textarea"
 					className="textarea textarea-bordered w-full h-24 text-base focus:textarea-primary"
-					placeholder={`${t("timetable.memo.content")}\n${t("timetable.memo.overrides")}`}
+					placeholder={
+						isCustom
+							? t("timetable.memo.content")
+							: `${t("timetable.memo.content")}\n${t("timetable.memo.overrides")}`
+					}
 					defaultValue={course.memo || ""}
 					onChange={(e) => handleMemoChange(e.target.value)}
 					onBlur={(e) => handleMemoBlur(e.target.value)}
